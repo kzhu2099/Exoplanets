@@ -28,6 +28,8 @@ The main TESS light-curve analyzer.
 
 It retrieves light curves from MAST, cleans and normalizes the photometry, combines observations from different sectors, and searches for periodic transit signals using BLS.
 
+For each sector it uses the TESS-SPOC PDCSAP light curve when available, otherwise the QLP SAP light curve. On top of that, each sector is corrected with `RegressionCorrector`, using a `DesignMatrix` of the first five PCA components of the background (fainter-than-median) pixels in that sector's target-pixel file (sectors without a target-pixel file are left uncorrected). No further flattening or outlier removal is applied before the BLS search.
+
 The search starts over a broad period range and then examines the strongest signal over a narrower range to refine the period and transit duration. The resulting signal can be folded, modeled, plotted, and measured.
 
 The analyzer can also mask an identified transit before searching again. I used this to look for additional periodic signals in a target rather than stopping at the strongest signal.
@@ -76,9 +78,9 @@ It uses Lomb-Scargle periodograms on TESS light curves and folds the observation
 
 Processes candidates produced by the earlier analysis.
 
-It retrieves additional stellar information from MAST and can work directly with TESS target-pixel files. The notebook constructs aperture light curves from pixel data and applies PCA-based correction using `DesignMatrix` and `RegressionCorrector`.
+It retrieves additional stellar information from MAST and can work directly with TESS target-pixel files. The notebook constructs aperture light curves from pixel data and applies the same PCA correction as the analyzer, then flattens and sigma-clips them. The known transits are masked out of the regression, the flattening, and the sigma clipping so the transit shape is not altered before modeling. The light curves are also corrected for flux from neighboring stars in the aperture using the `CROWDSAP` value, as in PDCSAP.
 
-The corrected light curves can then be passed back into the transit model in `Exoplanet.py`. The notebook also handles candidate JSON data, plots, and tabular files used in the CTOI workflow.
+The light curves can then be passed back into the transit model in `Exoplanet.py`. The notebook also handles candidate JSON data, plots, and tabular files used in the CTOI workflow.
 
 ### `process_ids.ipynb`
 
@@ -101,7 +103,7 @@ Contains outputs from candidate and mass analysis, organized by year, month, and
 - **`stitched_light_curves/`** contains combined TESS light curves for the targets analyzed in each run.
 - **`transit_depths/`** contains plots and measurements used to inspect detected transit signals and estimate planet-to-star radius ratios and planetary radii.
 
-Other output folders were added as the analysis developed. Some files are intermediate results from a particular run, so the archive preserves the original outputs rather than replacing everything with the latest version.
+Other output folders were added as the analysis developed. Some files are intermediate results from a particular run, so the archive preserves the original outputs rather than replacing everything with the latest version. These runs were made before the PCA correction and transit masking were added to `FinnyExoplanetAnalyzer.py` and `process_ctois.ipynb`, so they were produced without them.
 
 ## ExoRM Analysis Material
 
