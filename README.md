@@ -103,7 +103,7 @@ Contains outputs from candidate and mass analysis, organized by year, month, and
 - **`stitched_light_curves/`** contains combined TESS light curves for the targets analyzed in each run.
 - **`transit_depths/`** contains plots and measurements used to inspect detected transit signals and estimate planet-to-star radius ratios and planetary radii.
 
-Other output folders were added as the analysis developed. Some files are intermediate results from a particular run, so the archive preserves the original outputs rather than replacing everything with the latest version. These runs were made before the PCA correction and transit masking were added to `FinnyExoplanetAnalyzer.py` and `process_ctois.ipynb`, so they were produced without them.
+Other output folders were added as the analysis developed. Some files are intermediate results from a particular run, so the archive preserves the original outputs rather than replacing everything with the latest version. These runs were made before the PCA correction, transit masking, and crowding correction were added to `FinnyExoplanetAnalyzer.py` and `process_ctois.ipynb`, so they were produced without them.
 
 ## ExoRM Analysis Material
 

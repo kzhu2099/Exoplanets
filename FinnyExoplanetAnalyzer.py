@@ -139,15 +139,16 @@ class FinnyExoplanetAnalyzer:
                 lc = lc[numpy.isfinite(lc.flux)]
                 lc = lc[numpy.isfinite(lc.flux_err)]
 
+                sector = entry.table['sequence_number'][0]
                 try: # PCA correction using the background pixels of the same sector's target pixel file
-                    pixel_file = search_targetpixelfile(self.star, mission = 'TESS', cadence = 'long', sector = entry.table['sequence_number'][0]).download()
+                    pixel_file = search_targetpixelfile(self.star, mission = 'TESS', cadence = 'long', sector = sector).download()
                     index = numpy.searchsorted(pixel_file.time.value, lc.time.value - 0.001).clip(0, len(pixel_file) - 1)
                     matched = (abs(pixel_file.time.value[index] - lc.time.value) < 0.001) & numpy.isfinite(pixel_file.flux.value[index]).all(axis = (1, 2))
                     design_matrix = DesignMatrix(pixel_file.flux.value[index[matched]][:, ~pixel_file.create_threshold_mask(threshold = 0.001, reference_pixel = None)]).pca(5).append_constant()
                     lc = RegressionCorrector(lc[matched]).correct(design_matrix)
 
                 except Exception as e:
-                    print(f'No PCA correction for {self.star} sector {entry.table["sequence_number"][0]}: {e}')
+                    print(f'No PCA correction for {self.star} sector {sector}: {e}')
 
                 if lc.time.shape != (0,):
                     self.collection.append(lc)
